@@ -32,6 +32,15 @@ all work. Two players can share one screen.
 
 ![Two-thumb touch controls on a phone](docs/screenshots/combat-touch-landscape.png)
 
+## What's new in v1.1
+
+- **Smarter CPU around cover:** a CPU robot that keeps running into cover
+  without landing hits now steps around it instead of getting stuck, so
+  duels no longer drag on when a player hides behind cover or stands still.
+- **Balance:** some matchups shift slightly as a result, most noticeably
+  Gravity Bruiser against Nova Walker and Core Commander. No robot stats
+  changed.
+
 ## What's new in v1.0
 
 v1.0 is a full overhaul of v0.2:

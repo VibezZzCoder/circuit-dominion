@@ -5,7 +5,7 @@
 // match and refuses a release that lost any of them.
 export const ORIGIN = Object.freeze({
   title: "Circuit Dominion",
-  version: "1.0",
+  version: "1.1",
   author: "Edwin RodMen",
   handle: "VibezZzCoder",
   authorUrl: "https://github.com/VibezZzCoder",

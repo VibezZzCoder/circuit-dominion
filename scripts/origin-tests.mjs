@@ -42,7 +42,8 @@ await test("the built release carries the origin on every page, script and notic
   await verifyOrigin(RELEASE);
   const single = await readFile(path.join(RELEASE, "circuit_dominion.single-file.html"), "utf8");
   assert.ok(single.indexOf(ORIGIN.repositoryUrl) < 400, "head comment names the source first");
-  assert.match(single, /<script type="module">\n\/\*! Circuit Dominion v1\.0 — original game by Edwin RodMen/);
+  assert.ok(single.includes(`<script type="module">\n/*! ${ORIGIN.title} v${ORIGIN.version} — original game by ${ORIGIN.author}`),
+    "single-file bundle banner names the current version and author");
 });
 
 await test("a copy with the credits stripped is refused", async () => {
