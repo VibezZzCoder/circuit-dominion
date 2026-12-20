@@ -220,6 +220,11 @@ function makeFighter(unit, slot, energy) {
     specialLabel: `${def.special.name}: ${def.special.description}`,
     aiIntent: null,
     aiNextDecisionAt: 0,
+    touchedCover: false,
+    aiLastOpponentHp: null,
+    aiBlockedDecisions: 0,
+    aiDetourLeft: 0,
+    aiDetourSide: slot ? -1 : 1,
   };
 }
 
@@ -603,6 +608,7 @@ function moveFighter(fighter, opponent, combat, dt, nowMs, audio) {
   fighter.x = clamp(fighter.x, ARENA.minX + fighter.radius, ARENA.maxX - fighter.radius);
   fighter.y = clamp(fighter.y, ARENA.minY + fighter.radius, ARENA.maxY - fighter.radius);
   const collided = resolveFighterObstacles(fighter, combat.obstacles);
+  fighter.touchedCover = collided;
 
   if (fighter.dash) {
     if (

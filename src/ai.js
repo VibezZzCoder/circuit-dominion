@@ -510,6 +510,33 @@ function shouldUseSpecial(fighter, opponent, combat, settings, distance, danger,
   return useful && rng() < settings.specialBias;
 }
 
+// At 60 Hz, 24 fresh decisions take 2.4s on Hard, 4.4s on Standard
+// and 6.8s on Easy. Ignore brief contact while rounding a corner.
+const BLOCKED_DECISIONS = 24;
+const DETOUR_DECISIONS = 16;
+
+// Called only on fresh decisions. Count attack decisions too, but never
+// steer those sideways: the combat controller uses movement to aim.
+function coverDetour(fighter, opponent) {
+  const madeProgress = fighter.aiLastOpponentHp !== null && opponent.hp < fighter.aiLastOpponentHp;
+  fighter.aiLastOpponentHp = opponent.hp;
+  if (madeProgress) fighter.aiDetourLeft = 0;
+  if (!madeProgress && fighter.touchedCover && !fighter.aiDetourLeft) {
+    fighter.aiBlockedDecisions++;
+    if (fighter.aiBlockedDecisions >= BLOCKED_DECISIONS) {
+      fighter.aiBlockedDecisions = 0;
+      fighter.aiDetourLeft = DETOUR_DECISIONS;
+      // First go against the slot's usual strafe, then alternate.
+      fighter.aiDetourSide *= -1;
+    }
+  } else {
+    fighter.aiBlockedDecisions = 0;
+  }
+  if (!fighter.aiDetourLeft) return 0;
+  fighter.aiDetourLeft--;
+  return fighter.aiDetourSide;
+}
+
 export function getDuelAiIntent(
   fighter,
   opponent,
@@ -541,7 +568,11 @@ export function getDuelAiIntent(
 
   let moveX = aimX;
   let moveY = aimY;
-  if (danger && !useAttack && !useSpecial) {
+  const detour = coverDetour(fighter, opponent);
+  if (detour && !useAttack && !useSpecial) {
+    moveX = -dy / distance * detour;
+    moveY = dx / distance * detour;
+  } else if (danger && !useAttack && !useSpecial) {
     moveX = -aimY * (fighter.slot ? -1 : 1);
     moveY = aimX * (fighter.slot ? -1 : 1);
   } else if (!melee && !useAttack && !useSpecial) {

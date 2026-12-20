@@ -159,7 +159,7 @@ function simulateDuel({
   }
 }
 
-function runCombatMatrix() {
+function runCombatMatrix(voidDifficulty = "standard") {
   const results = [];
   let seed = 1000;
   for (const solarType of SOLAR_TYPES) {
@@ -173,6 +173,7 @@ function runCombatMatrix() {
                 voidType,
                 energy,
                 voidStarts,
+                voidDifficulty,
                 seed: seed++,
               }),
             );
@@ -416,11 +417,38 @@ function run() {
   assert.ok(board.completionRate >= 0.98, "Board AI should complete at least 98% of simulated matches.");
 }
 
+// Repeat the same seeds against Standard Solar. Keep timeouts visible:
+// simulateDuel scores them on remaining health for the historical matrix.
+function reportCpuRates() {
+  for (const difficulty of ["easy", "standard", "hard"]) {
+    const results = runCombatMatrix(difficulty);
+    const report = (label, rows) => {
+      const wins = rows.filter(row => row.winner === FACTIONS.VOID).length;
+      const timeouts = rows.filter(row => row.timedOut).length;
+      console.log(`${difficulty} ${label}: ${wins}/${rows.length} (${percentage(wins / rows.length)}), ${timeouts} timeouts`);
+    };
+    report("overall", results);
+    for (const solar of SOLAR_TYPES) {
+      for (const cpu of VOID_TYPES) {
+        const pair = results.filter(row => row.solarType === solar && row.voidType === cpu);
+        report(`${cpu} vs ${solar}`, pair);
+        for (const energy of ENERGIES) {
+          report(`${cpu} vs ${solar} on ${energy}`, pair.filter(row => row.energy === energy));
+        }
+      }
+    }
+  }
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  if (process.env.CD_SIM_BOARD_ONLY === "1") {
+  if (process.argv.includes("--cpu-rates")) reportCpuRates();
+  else if (process.env.CD_SIM_BOARD_ONLY === "1") {
     const board = runBoardMatches();
     console.log(JSON.stringify(board, null, 2));
     assert.ok(board.completionRate >= 0.98, "Board AI should complete at least 98% of simulated matches.");
   }
   else run();
 }
+
+// Shared fixtures for seeded duel regressions.
+export { makeUnit, seededRng };
